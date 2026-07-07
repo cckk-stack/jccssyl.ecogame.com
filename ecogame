@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地球守護者：你的選擇！</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #1b5e20;
+            margin-bottom: 10px;
+        }
+        .progress {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            min-height: 60px;
+            line-height: 1.5;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 16px;
+            cursor: pointer;
+            border: 2px solid #a5d6a7;
+            border-radius: 8px;
+            background-color: #f1f8e9;
+            color: #2e7d32;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background-color: #c8e6c9;
+            transform: translateY(-2px);
+        }
+        .result-container {
+            display: none;
+        }
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1b5e20;
+            margin: 20px 0;
+        }
+        .restart-btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+        }
+        .restart-btn:hover {
+            background-color: #388e3c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="quiz-box">
+        <h1>🌍 地球守護者</h1>
+        <div class="progress" id="progress">問題 1 / 10</div>
+        <div class="question" id="question-text">載入中...</div>
+        <button class="btn" id="optionA" onclick="selectOption('A')">選項 A</button>
+        <button class="btn" id="optionB" onclick="selectOption('B')">選項 B</button>
+    </div>
+
+    <div id="result-box" class="result-container">
+        <h1>🎉 遊戲結束！</h1>
+        <p>你完成了所有考驗，來看看你的成績：</p>
+        <div class="score" id="score-text">0 / 10</div>
+        <p id="feedback-text"></p>
+        <button class="btn restart-btn" onclick="restartGame()">再玩一次 🔄</button>
+    </div>
+</div>
+
+<script>
+    // 10個香港生活化環保場景設計
+    // ecoIndex 代表哪一個選項是環保的（0 是第一個，1 是第二個）
+    const questions = [
+        {
+            q: "1. 準備上學了，你想帶水飲用，你會？",
+            options: ["拿一個即棄塑膠樽裝水", "自備可重複使用的保溫樽裝水"],
+            ecoIndex: 1
+        },
+        {
+            q: "2. 在學校吃完午膳，準備清洗餐具時，你會？",
+            options: ["一直開著水龍頭沖洗", "先用盆子儲水，洗乾淨後才開水沖洗"],
+            ecoIndex: 1
+        },
+        {
+            q: "3. 離開教室去上體育課前，你發現電燈仍然亮著，你會？",
+            options: ["順手把教室的電燈和風扇關掉", "反正待會便會回來，由得它開著"],
+            ecoIndex: 0
+        },
+        {
+            q: "4. 去超級市場幫媽媽買東西，結帳時你會？",
+            options: ["自備環保購物袋去裝物件", "花錢向商戶購買塑膠袋"],
+            ecoIndex: 0
+        },
+        {
+            q: "5. 寫功課時不小心寫錯了字，這張紙你會？",
+            options: ["直接揉成一團丟進垃圾桶", "把背面當作草稿紙再度利用"],
+            ecoIndex: 1
+        },
+        {
+            q: "6. 夏天待在房間覺得很熱，你會怎麼做？",
+            options: ["把冷氣機調低至 18 度強力吹風", "冷氣機設定為 24-26 度並配合電風扇"],
+            ecoIndex: 1
+        },
+        {
+            q: "7. 喝完外賣茶飲的塑膠杯，你準備如何處理？",
+            options: ["清洗乾淨後，投進資源回收桶", "直接丟進一般垃圾桶"],
+            ecoIndex: 0
+        },
+        {
+            q: "8. 要去附近走路大約 5 分鐘的便利店買東西，你會？",
+            options: ["請父母開車或乘搭的士載我", "當作散步，直接步行或踩單車過去"],
+            ecoIndex: 1
+        },
+        {
+            q: "9. 購買外賣食物時，你會如何索取餐具？",
+            options: ["拿取即棄筷子和塑膠湯匙", "拒絕即棄餐具，回家使用自己的餐具"],
+            ecoIndex: 1
+        },
+        {
+            q: "10. 看到家裏有很多不再穿的舊衣服，你會？",
+            options: ["洗乾淨後捐給慈善機構或放進舊衣回收箱", "直接當作一般垃圾棄置"],
+            ecoIndex: 0
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const quizBox = document.getElementById('quiz-box');
+    const resultBox = document.getElementById('result-box');
+    const progressEl = document.getElementById('progress');
+    const questionEl = document.getElementById('question-text');
+    const optionAEl = document.getElementById('optionA');
+    const optionBEl = document.getElementById('optionB');
+    const scoreEl = document.getElementById('score-text');
+    const feedbackEl = document.getElementById('feedback-text');
+
+    function loadQuestion() {
+        if (currentQuestionIndex < questions.length) {
+            const currentQ = questions[currentQuestionIndex];
+            progressEl.innerText = `問題 ${currentQuestionIndex + 1} / ${questions.length}`;
+            questionEl.innerText = currentQ.q;
+            optionAEl.innerText = currentQ.options[0];
+            optionBEl.innerText = currentQ.options[1];
+        } else {
+            showResults();
+        }
+    }
+
+    function selectOption(choice) {
+        const currentQ = questions[currentQuestionIndex];
+        const selectedIndex = choice === 'A' ? 0 : 1;
+
+        if (selectedIndex === currentQ.ecoIndex) {
+            score++;
+        }
+
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    function showResults() {
+        quizBox.style.display = 'none';
+        resultBox.style.display = 'block';
+        scoreEl.innerText = `${score} / ${questions.length} 分`;
+
+        if (score === 10) {
+            feedbackEl.innerText = "太棒了！你是全方位的「環保超人」！每個選擇都能完美保護環境，請繼續保持，並影響身邊的人吧！";
+        } else if (score >= 7) {
+            feedbackEl.innerText = "做得很好！你是一位稱職的「環保小先鋒」，在日常生活中很注重綠色生活，再加把勁就完美了！";
+        } else if (score >= 4) {
+            feedbackEl.innerText = "再接再厲！你已經具備部分環保意識，但有時候仍會不小心破壞環境，試著在生活中做出更多綠色選擇吧！";
+        } else {
+            feedbackEl.innerText = "注意了！地球正在向你求救 🚨 你的許多選擇都在不知不覺中傷害了環境，讓我們從今天起開始改變吧！";
+        }
+    }
+
+    function restartGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizBox.style.display = 'block';
+        resultBox.style.display = 'none';
+        loadQuestion();
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
